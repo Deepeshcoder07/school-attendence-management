@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Mark Attendance - Attendance System{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header py-3">
+        <h5 class="mb-0 fw-bold">
+            <i class="bi bi-clipboard-check me-2"></i>Mark Attendance
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if students %}
+        <form method="POST">
+            <!-- Date Picker -->
+            <div class="row mb-4 align-items-end">
+                <div class="col-md-4">
+                    <label for="date" class="form-label fw-semibold">Select Date</label>
+                    <input type="date" class="form-control" id="date" name="date"
+                           value="{{ selected_date }}" required>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-save me-1"></i>Save Attendance
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="mb-3">
+                <button type="button" class="btn btn-sm btn-success me-2" onclick="markAll('Present')">
+                    <i class="bi bi-check-all"></i> Mark All Present
+                </button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="markAll('Absent')">
+                    <i class="bi bi-x-circle"></i> Mark All Absent
+                </button>
+            </div>
+
+            <!-- Attendance Table -->
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead>
+                        <tr class="text-center">
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Roll Number</th>
+                            <th>Class</th>
+                            <th>Present</th>
+                            <th>Absent</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        {% set current_status = existing.get(student.id, 'Present') %}
+                        <tr>
+                            <td class="text-center">{{ loop.index }}</td>
+                            <td><i class="bi bi-person-circle me-1 text-primary"></i>{{ student.name }}</td>
+                            <td><span class="badge bg-secondary">{{ student.roll_number }}</span></td>
+                            <td>{{ student.class_name }}</td>
+                            <td class="text-center">
+                                <input class="form-check-input attendance-radio" type="radio"
+                                       name="status_{{ student.id }}" value="Present"
+                                       {{ 'checked' if current_status == 'Present' }}>
+                            </td>
+                            <td class="text-center">
+                                <input class="form-check-input attendance-radio" type="radio"
+                                       name="status_{{ student.id }}" value="Absent"
+                                       {{ 'checked' if current_status == 'Absent' }}>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <button type="submit" class="btn btn-primary mt-2">
+                <i class="bi bi-save me-1"></i>Save Attendance
+            </button>
+        </form>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-people fs-1"></i>
+            <p class="mt-2">No students found. <a href="{{ url_for('add_student') }}">Add students first!</a></p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function markAll(status) {
+    document.querySelectorAll('.attendance-radio').forEach(radio => {
+        if (radio.value === status) radio.checked = true;
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}View Attendance - Attendance System{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header py-3">
+        <h5 class="mb-0 fw-bold">
+            <i class="bi bi-funnel me-2"></i>Filter Attendance
+        </h5>
+    </div>
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="student_id" class="form-label fw-semibold">Student</label>
+                <select class="form-select" id="student_id" name="student_id">
+                    <option value="">All Students</option>
+                    {% for student in students %}
+                    <option value="{{ student.id }}"
+                        {{ 'selected' if student_filter == student.id|string }}>
+                        {{ student.name }} ({{ student.roll_number }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="date" class="form-label fw-semibold">Date</label>
+                <input type="date" class="form-select" id="date" name="date" value="{{ date_filter }}">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search me-1"></i>Filter
+                </button>
+                <a href="{{ url_for('view_attendance') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle me-1"></i>Clear
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Attendance Records -->
+<div class="card">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-table me-2"></i>Attendance Records</h5>
+        <span class="badge bg-light text-dark">{{ records|length }} record(s)</span>
+    </div>
+    <div class="card-body p-0">
+        {% if records %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Roll Number</th>
+                        <th>Class</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><i class="bi bi-person-circle me-1 text-primary"></i>{{ record.name }}</td>
+                        <td><span class="badge bg-secondary">{{ record.roll_number }}</span></td>
+                        <td>{{ record.class_name }}</td>
+                        <td>{{ record.date }}</td>
+                        <td>
+                            {% if record.status == 'Present' %}
+                            <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Present</span>
+                            {% else %}
+                            <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Absent</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-calendar-x fs-1"></i>
+            <p class="mt-2">No attendance records found for the selected filters.</p>
+            <a href="{{ url_for('mark_attendance') }}" class="btn btn-primary btn-sm">
+                <i class="bi bi-clipboard-check me-1"></i>Mark Attendance
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

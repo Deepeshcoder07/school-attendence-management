@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Students - Attendance System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold text-primary"><i class="bi bi-people-fill me-2"></i>Student List</h4>
+    <a href="{{ url_for('add_student') }}" class="btn btn-primary">
+        <i class="bi bi-person-plus me-1"></i>Add Student
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if students %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Roll Number</th>
+                        <th>Class</th>
+                        <th>Email</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><i class="bi bi-person-circle me-1 text-primary"></i>{{ student.name }}</td>
+                        <td><span class="badge bg-secondary">{{ student.roll_number }}</span></td>
+                        <td>{{ student.class_name }}</td>
+                        <td>{{ student.email or '—' }}</td>
+                        <td>
+                            <a href="{{ url_for('edit_student', student_id=student.id) }}"
+                               class="btn btn-sm btn-outline-primary me-1">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
+                            <form action="{{ url_for('delete_student', student_id=student.id) }}"
+                                  method="POST" class="d-inline"
+                                  onsubmit="return confirm('Delete {{ student.name }}?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-people fs-1"></i>
+            <p class="mt-2">No students found. <a href="{{ url_for('add_student') }}">Add one now!</a></p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card text-center py-3">
+            <h3 class="text-primary fw-bold">{{ students|length }}</h3>
+            <p class="mb-0 text-muted">Total Students</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center py-3">
+            <a href="{{ url_for('mark_attendance') }}" class="btn btn-success">
+                <i class="bi bi-clipboard-check me-1"></i>Mark Today's Attendance
+            </a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center py-3">
+            <a href="{{ url_for('view_attendance') }}" class="btn btn-info text-white">
+                <i class="bi bi-bar-chart me-1"></i>View Attendance Records
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
